@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+### Fixes
+- Sink and source tasks of one worker share a JMS provider, and with it a JNDI context. Concurrent destination
+  lookups on that context are not thread safe in ActiveMQ, so with `tasks.max` above 1 a task could fail on start
+  with `Something already bound at <destination>`. Lookups are now serialised.
+
 ## 2.0.0
 
 ### Compatibility

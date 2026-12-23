@@ -171,7 +171,11 @@ public class JmsSessionProvider {
 	 */
 	public Destination resolveDestination(Session session, String destination, String type) throws Exception {
 		if ( context != null ) {
-			return (Destination) context.lookup( destination );
+			// The provider is shared by all tasks of a worker, and JNDI contexts (ActiveMQ's in particular)
+			// are not thread safe: concurrent lookups fail with "Something already bound".
+			synchronized ( context ) {
+				return (Destination) context.lookup( destination );
+			}
 		}
 		else if ( "topic".equals( type ) ) {
 			return session.createTopic( destination );
